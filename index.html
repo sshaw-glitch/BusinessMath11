@@ -45,10 +45,11 @@ h1{margin:0;font-size:clamp(1.7rem,3vw + 1rem,2.5rem);line-height:1.1}
 // To add a page: copy one line, change the file name, title, description, and date (YYYY-MM-DD).
 // The newest date shows first, and pages from the last 7 days get a "New" tag.
 // Optional messages on a card:  due: "Due for 11/24"  (red, pulsing)   note: "Complete at least 20 problems"  (calm yellow)
+// Add  bottom: true  to keep a page at the bottom of the list.
 // To remove a message, delete that part of the line (including the comma after it).
 var PAGES = [
-  { file: "future_value_annuities.html", icon: "\uD83D\uDCB0", title: "Future Value of Annuities", desc: "Find the future value of regular deposits, read a graph, and find a lump-sum balance. 3 problems.", date: "2026-11-23", due: "Due for 11/25" },
-  { file: "checkbook_reconciliation.html", icon: "\uD83E\uDDFE", title: "Checkbook Reconciliation", desc: "Check off cleared transactions and balance the bank statement with the register. 5 problems.", date: "2026-11-24", due: "This problem set must be completed to get out of afterschool" }
+  { file: "future_value_annuities.html", icon: "\uD83D\uDCB0", title: "Annuities", desc: "Find the future value of regular deposits, read a graph, and find a lump-sum balance. 3 problems.", date: "2026-11-23", due: "Due for 11/30" },
+  { file: "checkbook_reconciliation.html", icon: "\uD83E\uDDFE", title: "Checkbook Reconciliation", desc: "Check off cleared transactions and balance the bank statement with the register. 5 problems.", date: "2026-11-24", note: "+2 EC on test for every correct answer", bottom: true }
 ];
 // -----------------------------------------------------
 (function () {
@@ -56,7 +57,7 @@ var PAGES = [
   function parse(d) { var p = d.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   var list = document.getElementById("list"), now = new Date();
-  var sorted = PAGES.slice().sort(function (a, b) { return parse(b.date) - parse(a.date); });
+  var sorted = PAGES.slice().sort(function (a, b) { return (a.bottom ? 1 : 0) - (b.bottom ? 1 : 0) || parse(b.date) - parse(a.date); });
   if (!sorted.length) { list.innerHTML = '<li class="empty">No pages yet.</li>'; return; }
   list.innerHTML = sorted.map(function (p) {
     var d = parse(p.date), fresh = (now - d) / 864e5 <= 7 && now >= d;
