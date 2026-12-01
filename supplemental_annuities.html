@@ -93,8 +93,8 @@ details p{margin:6px 0}
 <script>
 (function () {
   // ---------- teacher setup: Google Form link and field IDs ----------
-  var FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSecrPl8_aLcj3Zp2Gb51o2cpj2dHuaYWAEFMsAxPrTBkGpuGg/formResponse";
-  var F_NAME = "entry.163001036", F_SCORE = "entry.1785029471", F_ANS = "entry.1778186495";
+  var FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSecnxjUnfz1AR6nlbppistt8o-pixYpbaILcgm0Il-65-Rohw/formResponse";
+  var F_NAME = "entry.711275084", F_SCORE = "entry.1948245088", F_ANS = "entry.1424329923";
 
   // ---------- the three problems (worded for this page) ----------
   // Future value of regular deposits: FV(x) = deposit * ((1 + i)^x - 1) / i, with i = rate / periods per year and x = number of periods.
@@ -274,7 +274,7 @@ details p{margin:6px 0}
     var name = (state.name || "").trim(); if (!name) return;
     var t = totals(); if (t.checked === 0) return;
     var body = new URLSearchParams();
-    body.set(F_NAME, name); body.set(F_SCORE, "SUPPLEMENTAL: " + t.right + " of " + t.boxes + " boxes right (" + t.first + " right on 1st try, " + t.checked + " checked)" + extra()); body.set(F_ANS, answersString());
+    body.set(F_NAME, name); body.set(F_SCORE, t.right + " of " + t.boxes + " boxes right (" + t.first + " right on 1st try, " + t.checked + " checked)" + extra()); body.set(F_ANS, answersString());
     sending++; setSync("Sending…");
     fetch(FORM_URL, { method: "POST", mode: "no-cors", body: body }).then(function () {
       if (--sending === 0) setSync("Sent to your teacher at " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + ".");
