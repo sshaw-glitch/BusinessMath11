@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Saving for a Goal</title>
+<title>12/2 - Saving for a Goal</title>
 <style>
 :root{--bg:#f3f6fb;--surface:#fff;--ink:#14213d;--muted:#5a6688;--line:#d8dfee;--accent:#2457c5;--accent-soft:#e3ebfb;--accent-ink:#fff;--good:#1b7a45;--good-soft:#def3e6;--bad:#b3261e;--bad-soft:#fbe5e3;--warn:#9a5b00;--warn-soft:#fbecd2;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 @media (prefers-color-scheme:dark){:root{--bg:#0e1526;--surface:#161e33;--ink:#e8edf9;--muted:#9aa7c7;--line:#2a3556;--accent:#7ea6ff;--accent-soft:#1f2e55;--accent-ink:#0e1526;--good:#5fd38d;--good-soft:#15352a;--bad:#ff8a80;--bad-soft:#3d1f22;--warn:#f0b45a;--warn-soft:#3b2e14;color-scheme:dark}}
@@ -34,6 +34,10 @@ h1{margin:0}
 .btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:12px 20px;font:600 1.05rem var(--font);cursor:pointer;min-height:48px;width:100%}
 .btn:disabled{opacity:.6;cursor:default}
 .btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.work{margin-top:12px}
+.work label{display:block;font-weight:600;margin-bottom:4px}
+.work textarea{width:100%;min-height:110px;font:1rem/1.4 var(--font);padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.work textarea:focus{border-color:var(--accent);outline:none}
 #result{text-align:center;font-weight:700;font-size:1.15rem;display:none}
 </style>
 </head>
@@ -41,8 +45,8 @@ h1{margin:0}
 <div class="shell">
   <a href="./" style="color:var(--accent,#2457c5);font-weight:600;text-decoration:none;align-self:flex-start">← All pages</a>
   <header class="top">
-    <h1>Saving for a Goal</h1>
-    <p>Answer all 3 problems, then press Submit. Round money answers to the nearest cent at the very end.</p>
+    <h1>12/2 - Saving for a Goal</h1>
+    <p>Answer all 3 problems and show your work, then press Submit. Round money answers to the nearest cent at the very end.</p>
   </header>
   <div class="card who">
     <label for="sname">Your name</label>
@@ -60,7 +64,7 @@ h1{margin:0}
 <script>
 /* ===================== TEACHER: edit for each assignment ===================== */
 var WEB_APP_URL = "https://script.google.com/macros/s/AKfycby_JneiJYuJCgPOL5A-CQiGRI3EJebj5BobRDdlV1PYolaqmAY1USO8ff-llHsiC46VKw/exec";
-var TAB_NAME = "HW - Savings Goals";   // tab in the Business Math workbook (created automatically)
+var TAB_NAME = "12/2 - Saving for a Goal";   // tab in the Business Math workbook (created automatically)
 // answer = correct value, tol = how close counts as right ($1 allows calculator rounding)
 var QUESTIONS = [
   { q: "Bob wants <b>$50,000</b> at the end of <b>7 years</b> in order to buy a car. If his bank pays <b>1.2%</b> interest, <b>compounded annually</b>, how much must he deposit <b>each year</b> in order to reach his goal?", answer: 6889.80, tol: 1.00 },
@@ -75,7 +79,9 @@ QUESTIONS.forEach(function (item, i) {
     '<section class="card"><span class="qnum">Problem ' + (i + 1) + '</span>' +
     '<p class="prompt">' + item.q + '</p>' +
     '<div class="inrow"><span class="pre">$</span><input type="text" inputmode="decimal" id="a' + i + '" placeholder="Your answer"></div>' +
-    '<div class="fb" id="f' + i + '"></div></section>');
+    '<div class="fb" id="f' + i + '"></div>' +
+    '<div class="work"><label for="w' + i + '">Show your work</label>' +
+    '<textarea id="w' + i + '" placeholder="Write the formula, plug in the numbers, and show each step."></textarea></div></section>');
 });
 
 function clean(v) { return parseFloat(String(v).replace(/[$,\s]/g, "")); }
@@ -84,12 +90,15 @@ document.getElementById("submitBtn").addEventListener("click", function () {
   var name = document.getElementById("sname").value.trim();
   if (!name) { document.getElementById("sname").focus(); document.getElementById("sname").placeholder = "Type your name first"; return; }
 
-  var score = 0, answers = [];
+  var score = 0, answers = [], correct = [], work = [];
   QUESTIONS.forEach(function (item, i) {
     var input = document.getElementById("a" + i), fb = document.getElementById("f" + i);
     var val = clean(input.value);
     answers.push(input.value.trim());
     var right = !isNaN(val) && Math.abs(val - item.answer) <= item.tol;
+    correct.push(right);
+    work.push(document.getElementById("w" + i).value.trim());
+    document.getElementById("w" + i).readOnly = true;
     if (right) score++;
     input.className = right ? "ok" : "no";
     input.readOnly = true;
@@ -104,7 +113,7 @@ document.getElementById("submitBtn").addEventListener("click", function () {
   fetch(WEB_APP_URL, {
     method: "POST", mode: "no-cors",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ tab: TAB_NAME, name: name, answers: answers, score: score, total: QUESTIONS.length })
+    body: JSON.stringify({ tab: TAB_NAME, name: name, answers: answers, correct: correct, work: work, score: score, total: QUESTIONS.length })
   }).then(function () {
     result.innerHTML = "Score: " + score + " / " + QUESTIONS.length + '<br><span style="color:var(--good)">✓ Sent to your teacher</span>';
     btn.textContent = "Submitted";
