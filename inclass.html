@@ -14,7 +14,7 @@ h1{margin:0;font-size:1.9rem;line-height:1.15}
 h2{margin:0;font-size:1.3rem}
 .sub{margin:4px 0 0;color:var(--muted)}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
-.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
 .names button,.alist button{text-align:left}
 button{font:inherit;font-weight:700;padding:12px 20px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);cursor:pointer;min-height:46px}
 button.ghost{background:var(--surface);color:var(--accent);border:1.5px solid var(--line)}
@@ -52,7 +52,7 @@ input[type=text],input[type=password]{font:inherit;padding:10px 12px;border:1px 
 .formulas{border-left:4px solid var(--accent)}
 .formulas h3{margin:0 0 4px;font-size:1rem;color:var(--accent)}
 .formulas p{margin:6px 0}
-.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:8px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -333,13 +333,16 @@ input[type=text],input[type=password]{font:inherit;padding:10px 12px;border:1px 
     return { html: html, ans: ans };
   }
   var FORMULAS = '<div class="card formulas"><h2>Formulas</h2>' +
-    '<div class="fgrid"><div><h3>Single deposit</h3>' +
+    '<div class="fgrid"><div><h3>Simple interest</h3>' +
+    '<p><b>Interest:</b><br>I = Prt</p>' +
+    '<p><b>Balance:</b><br>B = P + I</p></div>' +
+    '<div><h3>Single deposit</h3>' +
     '<p><b>Future value:</b><br>B = P(1 + r/n)<sup>nt</sup></p>' +
     '<p><b>Present value:</b><br>P = B ÷ (1 + r/n)<sup>nt</sup></p></div>' +
     '<div><h3>Periodic deposits</h3>' +
     '<p><b>Future value:</b><br>B = P × [ (1 + r/n)<sup>nt</sup> − 1 ] ÷ (r/n)</p>' +
     '<p><b>Present value:</b><br>P = B × (r/n) ÷ [ (1 + r/n)<sup>nt</sup> − 1 ]</p></div></div>' +
-    '<p class="muted" style="margin:8px 0 0">B = balance, P = deposit (principal), r = rate as a decimal, n = times compounded per year, t = years</p></div>';
+    '<p class="muted" style="margin:8px 0 0">I = interest, B = balance, P = deposit (principal), r = rate as a decimal, n = times compounded per year (yearly 1, semiannually 2, quarterly 4, monthly 12), t = years (months ÷ 12)</p></div>';
   function moneyIn(v) { var t = String(v || "").replace(/[$,\s]/g, ""); return /^-?\d+(\.\d+)?$|^-?\.\d+$/.test(t) ? +t : NaN; }
   function checkMoney(q, v) { var x = moneyIn(v); return isFinite(x) && Math.abs(x - q.ans) <= TOL + 1e-9; }
   function plain(html) { return html.replace(/<[^>]+>/g, ""); }
