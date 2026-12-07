@@ -46,9 +46,9 @@ h1{margin:0;font-size:clamp(1.7rem,3vw + 1rem,2.5rem);line-height:1.1}
 </style>
 </head>
 <body>
-<!-- TEACHER: In-class portal is hidden. To show it, change "layout solo" to "layout" and delete the word hidden on the aside line. -->
-<div class="layout solo">
-<aside class="side" aria-label="In-class assessments" hidden>
+<!-- TEACHER: In-class portal is showing. To hide it, change "layout" to "layout solo" and add the word hidden on the aside line. -->
+<div class="layout">
+<aside class="side" aria-label="In-class assessments">
   <h2>In Class</h2>
   <a class="portal" href="inclass.html"><span class="icon" aria-hidden="true">&#x1F512;</span><b>In-Class Assessments</b><span class="desc">Done in class. Your teacher opens it with a PIN.</span></a>
 </aside>
@@ -68,6 +68,7 @@ h1{margin:0;font-size:clamp(1.7rem,3vw + 1rem,2.5rem);line-height:1.1}
 // Add  bottom: true  to keep a page at the bottom of the list.
 // To remove a message, delete that part of the line (including the comma after it).
 var PAGES = [
+  { file: "continuous_interest.html", icon: "📈", title: "12/8 - Continuously Compounding Interest", desc: "Use A = Pe^rt to find balances and interest when interest is compounded continuously. Show your work. 5 problems.", date: "2026-12-07", due: "Due for 12/8" },
   { file: "savings_goals.html", icon: "🎯", title: "12/2 - Saving for a Goal", desc: "Find the deposit needed to reach a savings goal: yearly, monthly, or one deposit now. Show your work. 3 problems.", date: "2026-11-30", due: "Due for 12/2" },
   { file: "supplemental_annuities.html", icon: "\uD83D\uDCDD", title: "Supplemental Annuities Assignment", desc: "The same 3 annuities problems, with a box to show your work. Check each answer and try again if it is wrong.", date: "2026-11-30" },
   { file: "future_value_annuities.html", icon: "\uD83D\uDCB0", title: "Annuities", desc: "Find the future value of regular deposits, read a graph, and find a lump-sum balance. 3 problems.", date: "2026-11-23", due: "Due for 11/30" },

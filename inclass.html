@@ -49,6 +49,10 @@ input[type=text],input[type=password]{font:inherit;padding:10px 12px;border:1px 
 .wp{font-size:1.2rem;line-height:1.6;margin:8px 0 14px}
 .money{display:flex;align-items:center;gap:8px;font-size:1.3rem;font-weight:700}
 .money input{max-width:240px;font-size:1.2rem}
+.formulas{border-left:4px solid var(--accent)}
+.formulas h3{margin:0 0 4px;font-size:1rem;color:var(--accent)}
+.formulas p{margin:6px 0}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -102,7 +106,8 @@ input[type=text],input[type=password]{font:inherit;padding:10px 12px;border:1px 
   // Example: harder: ["Joseph Abramov", "Yosef Yusupov"]
   var ASSIGNMENTS = [
     { id: "ic1", title: "In Class 1", tab: "In Class 1", kind: "fv", harder: [] },
-    { id: "ic2", title: "In Class 2", tab: "In Class 2", kind: "goal", harder: [] }
+    { id: "ic2", title: "In Class 2", tab: "In Class 2", kind: "goal", harder: [] },
+    { id: "ic3", title: "In Class 3", tab: "In Class 3", kind: "mix", harder: [] }
   ];
   var N = 10; // questions per assignment
   var VARIANTS = {};
@@ -284,13 +289,64 @@ input[type=text],input[type=password]{font:inherit;padding:10px 12px;border:1px 
     }
     return { html: html, ans: ans };
   }
+  // In Class 3: mixed word problems. Q1-2 simple interest, Q3-4 future value compounded yearly,
+  // Q5-6 future value compounded more than once a year, Q7-8 present value of a single deposit,
+  // Q9 future value of periodic deposits, Q10 present value of periodic deposits (deposit needed to reach a goal).
+  function genMix(i, r, hard) {
+    var nm = pick(r, NAMES), bp = hard ? step(r, 115, 585, 5) : step(r, 150, 500, 25), P, G, t, f, ii, n, ans, html;
+    var pay = "pays <b>" + pctStr(bp) + "</b> interest";
+    if (i < 2) { // simple interest
+      P = hard ? step(r, 2350, 48000, 50) : step(r, 1000, 12000, 500);
+      var mo = hard ? pick(r, [18, 30, 42, 54, 66]) : 12 * ri(r, 2, 6);
+      var I = round2(P * bp / 10000 * mo / 12), time = mo % 12 ? "<b>" + mo + " months</b>" : "<b>" + yrs(mo / 12) + "</b>";
+      if (i === 0) { ans = I; html = "<b>" + nm + "</b> deposits <b>" + dollars(P) + "</b> into an account that pays <b>" + pctStr(bp) + "</b> <b>simple interest</b>. How much <b>interest</b> will " + nm + " earn in " + time + "?"; }
+      else { ans = round2(P + I); html = "<b>" + nm + "</b> puts <b>" + dollars(P) + "</b> into a CD that pays <b>" + pctStr(bp) + "</b> <b>simple interest</b>. What will the <b>total balance</b> be after " + time + "?"; }
+    } else if (i < 6) { // future value of a single deposit
+      f = i < 4 ? 1 : pick(r, [2, 4, 12]);
+      P = hard ? step(r, 2500, 60000, 50) : step(r, 1000, 20000, 500);
+      t = hard ? ri(r, 8, 25) : ri(r, 3, 12);
+      ans = round2(P * Math.pow(1 + bp / 10000 / f, f * t));
+      html = "<b>" + nm + "</b> deposits <b>" + dollars(P) + "</b> into an account that " + pay + ", <b>compounded " + FREQ[f][0] + "</b>. No other deposits or withdrawals are made. What will the balance be after <b>" + yrs(t) + "</b>?";
+    } else if (i < 8) { // present value of a single deposit
+      f = pick(r, [1, 4, 12]);
+      G = hard ? step(r, 20000, 300000, 500) : step(r, 5000, 60000, 1000);
+      t = hard ? ri(r, 10, 30) : ri(r, 4, 15);
+      what = goalFor(r, G);
+      ans = round2(G / Math.pow(1 + bp / 10000 / f, f * t));
+      html = "<b>" + nm + "</b> wants to have <b>" + dollars(G) + "</b> in <b>" + yrs(t) + "</b> for " + what + ". How much must " + nm + " deposit <b>now</b>, in one single deposit, into an account that " + pay + ", <b>compounded " + FREQ[f][0] + "</b>?";
+    } else if (i === 8) { // future value of periodic deposits
+      f = pick(r, [1, 4, 12]);
+      P = f === 1 ? (hard ? step(r, 1250, 9500, 50) : step(r, 500, 4000, 100)) : f === 4 ? (hard ? step(r, 260, 2400, 10) : step(r, 100, 900, 50)) : (hard ? step(r, 35, 650, 5) : step(r, 25, 300, 25));
+      t = hard ? ri(r, 8, 25) : ri(r, 3, 10);
+      ii = bp / 10000 / f; n = f * t;
+      ans = round2(fvAnn(P, ii, n));
+      html = "<b>" + nm + "</b> deposits <b>" + dollars(P) + "</b> at the end of each <b>" + FREQ[f][1] + "</b> into an account that " + pay + ", <b>compounded " + FREQ[f][0] + "</b>. What will the balance be after <b>" + yrs(t) + "</b>?";
+    } else { // present value of periodic deposits
+      f = pick(r, [1, 12]);
+      G = f === 1 ? (hard ? step(r, 25000, 250000, 500) : step(r, 5000, 50000, 1000)) : (hard ? step(r, 4500, 60000, 250) : step(r, 1000, 15000, 500));
+      t = f === 1 ? (hard ? ri(r, 8, 25) : ri(r, 3, 10)) : (hard ? ri(r, 3, 10) : ri(r, 1, 4));
+      var what = goalFor(r, G);
+      ii = bp / 10000 / f; n = f * t;
+      ans = round2(G * ii / (Math.pow(1 + ii, n) - 1));
+      html = "<b>" + nm + "</b> wants <b>" + dollars(G) + "</b> at the end of <b>" + yrs(t) + "</b> for " + what + ". The bank " + pay + ", <b>compounded " + FREQ[f][0] + "</b>. How much must " + nm + " deposit at the end of <b>each " + FREQ[f][1] + "</b> to reach the goal?";
+    }
+    return { html: html, ans: ans };
+  }
+  var FORMULAS = '<div class="card formulas"><h2>Formulas</h2>' +
+    '<div class="fgrid"><div><h3>Single deposit</h3>' +
+    '<p><b>Future value:</b><br>B = P(1 + r/n)<sup>nt</sup></p>' +
+    '<p><b>Present value:</b><br>P = B ÷ (1 + r/n)<sup>nt</sup></p></div>' +
+    '<div><h3>Periodic deposits</h3>' +
+    '<p><b>Future value:</b><br>B = P × [ (1 + r/n)<sup>nt</sup> − 1 ] ÷ (r/n)</p>' +
+    '<p><b>Present value:</b><br>P = B × (r/n) ÷ [ (1 + r/n)<sup>nt</sup> − 1 ]</p></div></div>' +
+    '<p class="muted" style="margin:8px 0 0">B = balance, P = deposit (principal), r = rate as a decimal, n = times compounded per year, t = years</p></div>';
   function moneyIn(v) { var t = String(v || "").replace(/[$,\s]/g, ""); return /^-?\d+(\.\d+)?$|^-?\.\d+$/.test(t) ? +t : NaN; }
   function checkMoney(q, v) { var x = moneyIn(v); return isFinite(x) && Math.abs(x - q.ans) <= TOL + 1e-9; }
   function plain(html) { return html.replace(/<[^>]+>/g, ""); }
 
   function problems(student, a) {
     var r = rng(seedOf(student + "|" + a.id + (student === TEACHER ? "|" + tRound(a) : ""))), out = [];
-    for (var i = 0; i < N; i++) out.push(a.kind === "fv" ? genFV(i, r, a.hard) : genGoal(i, r, a.hard));
+    for (var i = 0; i < N; i++) out.push(a.kind === "fv" ? genFV(i, r, a.hard) : a.kind === "mix" ? genMix(i, r, a.hard) : genGoal(i, r, a.hard));
     return out;
   }
 
@@ -441,8 +497,8 @@ input[type=text],input[type=password]{font:inherit;padding:10px 12px;border:1px 
       return;
     }
     var i = st.cur, q = probs[i];
-    var h = '<div class="card" id="pc"><div class="count">Problem ' + (i + 1) + " of " + N + "</div>";
-    if (curA.kind === "fv" || curA.kind === "goal") {
+    var h = (curA.kind === "mix" ? FORMULAS : "") + '<div class="card" id="pc"><div class="count">Problem ' + (i + 1) + " of " + N + "</div>";
+    if (curA.kind === "fv" || curA.kind === "goal" || curA.kind === "mix") {
       h += '<p class="wp">' + q.html + "</p>" +
         '<div class="money"><span>$</span><input type="text" id="ans" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Your answer in dollars"></div>' +
         '<div class="row"><button type="button" id="chk">Check</button></div><div class="fb" id="fb" aria-live="polite"></div>';
@@ -456,6 +512,7 @@ input[type=text],input[type=password]{font:inherit;padding:10px 12px;border:1px 
         '<div class="row"><button type="button" id="chk"' + (plotted ? "" : " disabled") + '>Check</button></div><div class="fb" id="fb" aria-live="polite"></div></div>';
     }
     w.innerHTML = h + "</div>";
+    if (curA.kind === "mix") w.style.cssText = "display:flex;flex-direction:column;gap:16px"; else w.style.cssText = "";
     if (curA.kind === "line") setupPlane(q, i);
     var inp = $("ans");
     if (inp && !inp.disabled) inp.focus();
