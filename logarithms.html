@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>12/14 - Logarithms</title>
+<style>
+:root{--bg:#f3f6fb;--surface:#fff;--ink:#14213d;--muted:#5a6688;--line:#d8dfee;--accent:#2457c5;--accent-soft:#e3ebfb;--accent-ink:#fff;--good:#1b7a45;--good-soft:#def3e6;--bad:#b3261e;--bad-soft:#fbe5e3;--warn:#9a5b00;--warn-soft:#fbecd2;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1526;--surface:#161e33;--ink:#e8edf9;--muted:#9aa7c7;--line:#2a3556;--accent:#7ea6ff;--accent-soft:#1f2e55;--accent-ink:#0e1526;--good:#5fd38d;--good-soft:#15352a;--bad:#ff8a80;--bad-soft:#3d1f22;--warn:#f0b45a;--warn-soft:#3b2e14;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);padding:20px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+.shell{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{margin:0}
+.top h1{font-size:clamp(1.5rem,2.4vw + 1rem,2.1rem);line-height:1.1}
+.top p{margin:4px 0 0;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.who{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 16px}
+.who label{font-weight:600}
+.who input{font:500 1rem var(--font);padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);flex:1 1 180px;max-width:280px;min-width:0}
+.formula{border-left:4px solid var(--accent)}
+.formula p{margin:4px 0}
+.formula small{color:var(--muted)}
+.qnum{font-weight:700;font-size:1.1rem}
+.prompt{font-size:1.1rem;margin:8px 0 10px}
+.inrow{display:flex;gap:8px;align-items:center}
+.inrow input{flex:1 1 220px;min-width:0;font:600 1.1rem var(--font);padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.inrow input:focus{border-color:var(--accent);outline:none}
+.inrow input.ok{border-color:var(--good);background:var(--good-soft)}
+.inrow input.no{border-color:var(--bad);background:var(--bad-soft)}
+.pre{color:var(--muted);font-weight:700}
+.fb{margin-top:8px;font-weight:700}
+.fb.good{color:var(--good)}
+.fb.bad{color:var(--bad)}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:12px 20px;font:600 1.05rem var(--font);cursor:pointer;min-height:48px;width:100%}
+.btn:disabled{opacity:.6;cursor:default}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.work{margin-top:12px}
+.work label{display:block;font-weight:600;margin-bottom:4px}
+.work textarea{width:100%;min-height:110px;font:1rem/1.4 var(--font);padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.work textarea:focus{border-color:var(--accent);outline:none}
+#result{text-align:center;font-weight:700;font-size:1.15rem;display:none}
+</style>
+</head>
+<body>
+<div class="shell">
+  <a href="./" style="color:var(--accent,#2457c5);font-weight:600;text-decoration:none;align-self:flex-start">← All pages</a>
+  <header class="top">
+    <h1>12/14 - Logarithms</h1>
+    <p>Answer all 6 problems and show your work, then press Submit. Problems 1–3 are about what a logarithm means. Problems 4–6 use logs to find the number of years. Round years to the nearest hundredth.</p>
+  </header>
+  <div class="card who">
+    <label for="sname">Your name</label>
+    <input id="sname" type="text" maxlength="60" autocomplete="name" placeholder="First and last name">
+  </div>
+  <div class="card formula">
+    <p><b>What a log means:</b> &nbsp; log<sub>b</sub> y = x &nbsp; means &nbsp; b<sup>x</sup> = y</p>
+    <p style="margin-left:1em"><small>Example: log<sub>2</sub> 8 = 3 because 2<sup>3</sup> = 8</small></p>
+    <p><b>Compound interest (once a year):</b> &nbsp; A = P(1 + r)<sup>n</sup></p>
+    <p><b>Solve for years:</b> &nbsp; n = log(A ÷ P) ÷ log(1 + r)</p>
+    <p><b>Power rule:</b> &nbsp; log(a<sup>n</sup>) = n · log(a)</p>
+    <small>A = ending balance, P = principal (starting deposit), r = rate as a decimal, n = number of years. Use the LOG key on your calculator.</small>
+  </div>
+  <div id="questions" style="display:flex;flex-direction:column;gap:16px"></div>
+  <button class="btn" id="submitBtn">Submit Homework</button>
+  <div class="card" id="result" aria-live="polite"></div>
+</div>
+<script>
+/* ===================== TEACHER: edit for each assignment ===================== */
+var WEB_APP_URL = "https://script.google.com/macros/s/AKfycby_JneiJYuJCgPOL5A-CQiGRI3EJebj5BobRDdlV1PYolaqmAY1USO8ff-llHsiC46VKw/exec";
+var TAB_NAME = "12/14 - Logarithms";   // tab in the Business Math workbook (created automatically)
+// answer = correct value, tol = how close counts as right (0.05 years allows calculator rounding); post = label after the box
+var QUESTIONS = [
+  { q: "Find the value: &nbsp; <b>log<sub>2</sub> 32 = ?</b><br><small>Hint: 2 to what power equals 32?</small>", answer: 5, tol: 0.001 },
+  { q: "Find y: &nbsp; <b>log<sub>3</sub> y = 4</b><br><small>Hint: rewrite it as 3<sup>4</sup> = y.</small>", answer: 81, tol: 0.001 },
+  { q: "Find the base b: &nbsp; <b>log<sub>b</sub> 125 = 3</b><br><small>Hint: rewrite it as b<sup>3</sup> = 125.</small>", answer: 5, tol: 0.001 },
+  { q: "Kayla deposits <b>$2,000</b> in an account that pays <b>5%</b> interest, <b>compounded annually</b>. How many <b>years</b> will it take for her balance to reach <b>$3,000</b>?", answer: 8.31, tol: 0.05, post: "years" },
+  { q: "Andre invests <b>$10,000</b> at <b>4%</b> interest, <b>compounded annually</b>. How many <b>years</b> will it take for his money to <b>double</b> (reach $20,000)?", answer: 17.67, tol: 0.05, post: "years" },
+  { q: "A small business puts <b>$1,500</b> into a savings account that pays <b>3.5%</b> interest, <b>compounded annually</b>. How many <b>years</b> until the account has <b>$2,500</b>?", answer: 14.85, tol: 0.05, post: "years" }
+];
+/* ============================================================================ */
+
+// device code (random, not tied to identity) and active minutes, same as other assignments
+var DEV = (function () { try { var d = localStorage.getItem("deviceCode.v1"); if (!d) { d = Math.random().toString(16).slice(2, 8); localStorage.setItem("deviceCode.v1", d); } return d; } catch (e) { return "none"; } })();
+var TKEY = "logarithms.sec", activeSec = 0, lastAct = Date.now();
+try { activeSec = +localStorage.getItem(TKEY) || 0; } catch (e) {}
+["pointerdown", "keydown", "input"].forEach(function (ev) { window.addEventListener(ev, function () { lastAct = Date.now(); }, true); });
+setInterval(function () { if (document.visibilityState === "visible" && Date.now() - lastAct < 60000) { activeSec++; if (activeSec % 10 === 0) { try { localStorage.setItem(TKEY, activeSec); } catch (e) {} } } }, 1000);
+
+var box = document.getElementById("questions");
+QUESTIONS.forEach(function (item, i) {
+  box.insertAdjacentHTML("beforeend",
+    '<section class="card"><span class="qnum">Problem ' + (i + 1) + '</span>' +
+    '<p class="prompt">' + item.q + '</p>' +
+    '<div class="inrow">' + (item.pre ? '<span class="pre">' + item.pre + '</span>' : '') + '<input type="text" inputmode="decimal" id="a' + i + '" placeholder="Your answer">' + (item.post ? '<span class="pre">' + item.post + '</span>' : '') + '</div>' +
+    '<div class="fb" id="f' + i + '"></div>' +
+    '<div class="work"><label for="w' + i + '">Show your work</label>' +
+    '<textarea id="w' + i + '" placeholder="Write the log as an exponent or write the formula, plug in the numbers, and show each step."></textarea></div></section>');
+});
+
+function clean(v) { return parseFloat(String(v).replace(/[$,\s]/g, "")); }
+
+document.getElementById("submitBtn").addEventListener("click", function () {
+  var name = document.getElementById("sname").value.trim();
+  if (!name) { document.getElementById("sname").focus(); document.getElementById("sname").placeholder = "Type your name first"; return; }
+
+  var score = 0, answers = [], correct = [], work = [];
+  QUESTIONS.forEach(function (item, i) {
+    var input = document.getElementById("a" + i), fb = document.getElementById("f" + i);
+    var val = clean(input.value);
+    answers.push(input.value.trim());
+    var right = !isNaN(val) && Math.abs(val - item.answer) <= item.tol;
+    correct.push(right);
+    work.push(document.getElementById("w" + i).value.trim());
+    document.getElementById("w" + i).readOnly = true;
+    if (right) score++;
+    input.className = right ? "ok" : "no";
+    input.readOnly = true;
+    fb.className = "fb " + (right ? "good" : "bad");
+    fb.textContent = right ? "✓ Correct" : "✗ Not quite";
+  });
+
+  var btn = document.getElementById("submitBtn"), result = document.getElementById("result");
+  btn.disabled = true; btn.textContent = "Sending...";
+  result.style.display = "block";
+
+  fetch(WEB_APP_URL, {
+    method: "POST", mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ tab: TAB_NAME, name: name, answers: answers, correct: correct, work: work, device: DEV, minutes: Math.round(activeSec / 60), score: score, total: QUESTIONS.length })
+  }).then(function () {
+    result.innerHTML = "Score: " + score + " / " + QUESTIONS.length + '<br><span style="color:var(--good)">✓ Sent to your teacher</span>';
+    btn.textContent = "Submitted";
+  }).catch(function () {
+    result.innerHTML = "Score: " + score + " / " + QUESTIONS.length + '<br><span style="color:var(--bad)">Could not send. Check your internet and press Try Again.</span>';
+    btn.disabled = false; btn.textContent = "Try Again";
+  });
+});
+</script>
+</body>
+</html>
